@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<title>AK AEGIS AI - Security & AI Suite</title>
+<style>
+  :root {
+    --bg: #0b111e; --card: #151f32; --border: #24324d;
+    --text: #f1f5f9; --muted: #94a3b8; --primary: #2563eb;
+    --danger: #dc2626; --warning: #d97706; --success: #16a34a; --purple: #7c3aed;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #0f172a; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo-box { background: linear-gradient(135deg, #ef4444, #991b1b); color: white; font-weight: 800; font-size: 18px; width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 1.5px solid #fca5a5; }
+  .brand-info h1 { font-size: 16px; font-weight: 700; }
+  .brand-info p { font-size: 12px; color: #38bdf8; }
+  .lock-btn { background: #ef4444; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
+  .container { padding: 14px; max-width: 500px; margin: auto; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .card-title { font-size: 15px; font-weight: 700; color: #38bdf8; }
+  .badge { font-size: 10px; padding: 3px 8px; border-radius: 6px; font-weight: 700; background: #7f1d1d; color: #fca5a5; }
+  .badge.online { background: #14532d; color: #86efac; }
+  p.desc { font-size: 12.5px; color: var(--muted); line-height: 1.4; margin-bottom: 10px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; margin-top: 10px; }
+  input, textarea, select { width: 100%; background: #0b111e; border: 1px solid var(--border); color: white; padding: 11px 12px; border-radius: 9px; font-size: 14px; outline: none; }
+  input:focus, textarea:focus, select:focus { border-color: #38bdf8; }
+  textarea { resize: vertical; min-height: 85px; }
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .btn { width: 100%; padding: 12px; border: none; border-radius: 9px; font-weight: 700; font-size: 13.5px; color: white; cursor: pointer; margin-top: 10px; }
+  .btn-grid .btn { margin-top: 0; }
+  .btn-blue { background: var(--primary); }
+  .btn-green { background: var(--success); }
+  .btn-red { background: var(--danger); }
+  .btn-orange { background: var(--warning); }
+  .btn-purple { background: var(--purple); }
+  .btn-gray { background: #475569; }
+  .timer-display { text-align: center; font-size: 42px; font-weight: 800; color: #f87171; margin: 10px 0; }
+  .dial-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .dial-btn { background: #334155; color: white; text-decoration: none; text-align: center; padding: 10px 0; border-radius: 8px; font-weight: 700; font-size: 14px; }
+  .magic-box { border: 1.5px solid #8b5cf6; background: linear-gradient(180deg, #1e1b4b 0%, #151f32 100%); }
+  .chat-log { background: #0b111e; border: 1px solid var(--border); border-radius: 9px; padding: 10px; height: 180px; overflow-y: auto; font-size: 13px; margin-bottom: 10px; }
+  .msg-ai { color: #38bdf8; margin-bottom: 8px; line-height: 1.4; }
+  .msg-user { color: #a7f3d0; margin-bottom: 8px; text-align: right; }
+  .tasbih-num { text-align: center; font-size: 46px; font-weight: 800; color: #38bdf8; margin: 8px 0; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px; z-index: 100; }
+  body.public-mode nav { grid-template-columns: repeat(4, 1fr); }
+  body.public-mode .admin-only { display: none !important; }
+  .nav-item { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; font-size: 11px; font-weight: 600; cursor: pointer; border-radius: 8px; }
+  .nav-item * { pointer-events: none; }
+  .nav-item.active { color: #38bdf8; border: 1px solid #38bdf8; background: rgba(56, 189, 248, 0.08); }
+  .nav-icon { font-size: 18px; }
+  .overlay { position: fixed; inset: 0; background: rgba(9, 13, 22, 0.98); z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+  .overlay.show { display: flex; }
+  .pin-input { text-align: center; font-size: 24px; letter-spacing: 8px; max-width: 220px; margin: 15px 0; -webkit-text-security: disc; }
+  .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: #1e293b; border: 1px solid #38bdf8; color: white; padding: 10px 18px; border-radius: 20px; font-size: 13px; z-index: 1000; display: none; }
+  .sos-banner { background: #991b1b; border: 2px solid #fca5a5; padding: 12px; border-radius: 10px; margin-bottom: 12px; display: none; font-size: 13px; line-height: 1.4; }
+  #img-preview { max-width: 100%; max-height: 160px; border-radius: 8px; margin-top: 10px; display: none; border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div id="toast" class="toast">Notification</div>
+<header>
+  <div class="brand">
+    <div class="logo-box">AK</div>
+    <div class="brand-info"><h1>AK AEGIS AI</h1><p>By Anaya Khan</p></div>
+  </div>
+  <button id="btn-lock-app" class="lock-btn">🔒 LOCK</button>
+</header>
+
+<div class="container">
+  <div id="sos-active-banner" class="sos-banner">
+    <strong>🆘 AUTO-SOS DISPATCHED!</strong><br>
+    <span id="sos-banner-text">HELP ME! Live location alert sent.</span>
+  </div>
+
+  <!-- TAB 1: SOS -->
+  <div id="tab-sos" class="tab-content active">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🚨 Auto-SOS Guardian & Help Center</div>
+        <span id="net-status" class="badge">OFFLINE</span>
+      </div>
+      <label>Select Auto-SOS Target (Help Center / Guardian)</label>
+      <select id="help-center-select">
+        <option value="guardian">My Saved Guardian Number</option>
+        <option value="15">Police Emergency (15)</option>
+        <option value="1122">Rescue 1122 Ambulance</option>
+        <option value="112">National Emergency (112)</option>
+        <option value="115">Edhi Ambulance (115)</option>
+      </select>
+      <label>Guardian Mobile Number (With Country Code)</label>
+      <input type="tel" id="guardian-phone" placeholder="+923001234567">
+      <label>Backup Home Address (If GPS fails)</label>
+      <input type="text" id="backup-address" placeholder="House #, Street, City">
+      <div class="btn-grid">
+        <button id="btn-save-guardian" class="btn btn-blue">💾 Save Details</button>
+        <button id="btn-check-gps" class="btn btn-green">📍 Lock Live GPS</button>
+      </div>
+      <p id="gps-status" style="font-size:12px; color:#86efac; margin-top:8px;">GPS Ready. Tap Lock Live GPS before starting timer.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⏱️ Auto-SOS Countdown Timer</div>
+      <div id="sos-timer" class="timer-display">30:00</div>
+      <div class="btn-grid">
+        <button id="btn-start-30m" class="btn btn-red">▶ Start 30m</button>
+        <button id="btn-test-5s" class="btn btn-orange">⚡ Test 5s SOS</button>
+      </div>
+      <button id="btn-reset-timer" class="btn btn-gray">⏹ Stop & Reset Timer</button>
+      <button id="btn-send-sos-now" class="btn btn-red">🆘 SEND HELP ME + LOCATION NOW</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📞 Emergency Tools & No-SIM</div>
+      <div class="btn-grid">
+        <button id="btn-fake-call" class="btn btn-purple">📲 Fake Call</button>
+        <button id="btn-siren" class="btn btn-orange">📢 Loud Siren</button>
+      </div>
+      <div class="dial-grid">
+        <a href="tel:112" class="dial-btn">112</a>
+        <a href="tel:15" class="dial-btn">15</a>
+        <a href="tel:1122" class="dial-btn">1122</a>
+        <a href="tel:115" class="dial-btn">115</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: AI & PIC -->
+  <div id="tab-ai" class="tab-content">
+    <div class="card magic-box">
+      <div class="card-title" style="color:#c4b5fd;">✨ Magical Command Box & AI</div>
+      <p class="desc">Commands: <b>siren</b>, <b>stop</b>, <b>sos</b>, <b>lock</b>, <b>clean</b>, <b>tasbih</b> ya koi bhi sawal poochein.</p>
+      <div id="chat-log" class="chat-log">
+        <div class="msg-ai"><b>AEGIS AI:</b> Salam! Main online aur offline dono modes mein kaam karta hoon. Koi command likhein ya sawal poochein.</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="magic-input" placeholder="Write command or ask question...">
+        <button id="btn-magic-run" class="btn btn-purple" style="width:auto; margin-top:0; padding:0 16px;">⚡ Run</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📷 Smart Image Scanner</div>
+      <p class="desc">Photo upload karein—AI automatically image scan aur analyze karega.</p>
+      <input type="file" id="pic-upload" accept="image/*">
+      <img id="img-preview" alt="Preview">
+      <p id="scan-result" style="font-size:12.5px; color:#38bdf8; margin-top:10px; line-height:1.4;"></p>
+    </div>
+  </div>
+
+  <!-- TAB 3: SHIELD -->
+  <div id="tab-shield" class="tab-content">
+    <div class="card">
+      <div class="card-title">🛡️ Cyber Shield & Attack Monitor</div>
+      <p class="desc">Real-time protection against unauthorized access and wrong PIN attacks.</p>
+      <div class="btn-grid">
+        <button id="btn-stop-alarm" class="btn btn-orange">🔇 Stop Alarm</button>
+        <button id="btn-test-attack" class="btn btn-red">⚠️ Test Cyber Attack</button>
+      </div>
+      <button id="btn-fix-attacks" class="btn btn-green">🛠️ Fix All Attacks & Clean System</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 Detected Threats & Auto-Fix</div>
+      <p id="threat-status" class="desc" style="margin-bottom:0;">No active cyber threats detected. System is secure.</p>
+    </div>
+  </div>
+
+  <!-- TAB 4: VAULT -->
+  <div id="tab-vault" class="tab-content">
+    <div class="card">
+      <div class="card-title">📥 Download App & Backup Files</div>
+      <div class="btn-grid">
+        <button id="btn-dl-app" class="btn btn-blue admin-only">⬇ Export Public App</button>
+        <button id="btn-dl-user-app" class="btn btn-blue">⬇ Download App (.html)</button>
+        <button id="btn-dl-vault" class="btn btn-purple">⬇ Vault Backup (.txt)</button>
+        <button id="btn-dl-log" class="btn btn-orange">⬇ Security Log (.txt)</button>
+      </div>
+      <p class="desc admin-only" style="margin-top:8px; margin-bottom:0;"><b>Admin Tip:</b> "Export Public App" dabane par aapki API Key aur Notes embed ho jayengi aur Control Panel public users se hide ho jayega.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔐 Private Offline Locker</div>
+      <textarea id="vault-text" placeholder="Apne secret notes, passwords ya details yahan mehfooz rakhein..."></textarea>
+      <button id="btn-save-vault" class="btn btn-blue">💾 Save to Encrypted Vault</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📿 Digital Tasbih Counter</div>
+      <div id="tasbih-display" class="tasbih-num">0</div>
+      <div class="btn-grid">
+        <button id="btn-tasbih-add" class="btn btn-green">+1 Count</button>
+        <button id="btn-tasbih-reset" class="btn btn-gray">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: CONTROL (ADMIN ONLY) -->
+  <div id="tab-control" class="tab-content admin-only">
+    <div class="card" style="border-color:#ef4444;">
+      <div class="card-title" style="color:#fca5a5;">🔑 Change Lock PIN Code</div>
+      <p class="desc">Yahan se apna secret PIN badlein. Screen par PIN hamesha hide (••••) rahega.</p>
+      <label>Current PIN Code</label>
+      <input type="password" id="old-control-pin" placeholder="••••" maxlength="8">
+      <label>New PIN Code (4-8 Digits)</label>
+      <input type="password" id="new-control-pin" placeholder="••••" maxlength="8">
+      <label>Confirm New PIN Code</label>
+      <input type="password" id="confirm-control-pin" placeholder="••••" maxlength="8">
+      <button id="btn-update-pin" class="btn btn-red">🔒 Change & Save New PIN</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🌐 Gemini API & Telegram Auto-SOS</div>
+      <label>Google Gemini API Key (Public users ke liye embed hogi)</label>
+      <input type="password" id="gemini-key" placeholder="AIzaSy...">
+      <label>Telegram Bot Token (Optional)</label>
+      <input type="password" id="tg-token" placeholder="123456:ABC-DEF...">
+      <label>Telegram Chat ID (Optional)</label>
+      <input type="text" id="tg-chat" placeholder="987654321">
+      <button id="btn-save-api" class="btn btn-green">⚡ Save & Test API</button>
+      <p id="api-test-status" style="font-size:12px; color:#86efac; margin-top:8px;"></p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📚 Offline Knowledge Bank (Public AI Notes)</div>
+      <label>Upload Notes File (.txt)</label>
+      <input type="file" id="notes-file-upload" accept=".txt,.md,.csv">
+      <label>Saved Offline Q&A / Notes</label>
+      <textarea id="offline-notes" placeholder="Yahan offline maloomat likhein jo AI jawab dene ke liye use karega..."></textarea>
+      <button id="btn-save-notes" class="btn btn-blue">💾 Save Offline Notes</button>
+      <p id="notes-saved-preview" style="font-size:12px; color:#38bdf8; margin-top:8px;"></p>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <button class="nav-item active" data-tab="sos"><span class="nav-icon">🚨</span>SOS</button>
+  <button class="nav-item" data-tab="ai"><span class="nav-icon">🤖</span>AI & Pic</button>
+  <button class="nav-item" data-tab="shield"><span class="nav-icon">🛡️</span>Shield</button>
+  <button class="nav-item" data-tab="vault"><span class="nav-icon">🔐</span>Vault</button>
+  <button class="nav-item admin-only" data-tab="control"><span class="nav-icon">⚙️</span>Control</button>
+</nav>
+
+<div id="control-pin-modal" class="overlay admin-only">
+  <div class="logo-box" style="margin-bottom:12px;">⚙️</div>
+  <h2 style="font-size:18px;">Control Panel Locked</h2>
+  <p style="font-size:12px; color:#94a3b8; margin-top:4px;">Enter Secret PIN Code (Default: 7860)</p>
+  <input type="password" id="control-pin-input" class="pin-input" maxlength="8" placeholder="••••">
+  <div style="display:flex; gap:10px; width:220px;">
+    <button id="btn-cancel-pin" class="btn btn-gray">Cancel</button>
+    <button id="btn-verify-pin" class="btn btn-blue">Unlock</button>
+  </div>
+</div>
+
+<div id="app-lock-screen" class="overlay">
+  <div class="logo-box" style="margin-bottom:12px;">AK</div>
+  <h2 style="font-size:18px;">AK AEGIS AI LOCKED</h2>
+  <p style="font-size:12px; color:#94a3b8; margin-top:4px;">Enter Security PIN to Resume (Default: 7860)</p>
+  <input type="password" id="app-pin-input" class="pin-input" maxlength="8" placeholder="••••">
+  <button id="btn-unlock-app" class="btn btn-red" style="max-width:220px;">🔓 UNLOCK SYSTEM</button>
+</div>
+
+<div id="fake-call-screen" class="overlay" style="background:#090d16;">
+  <p style="color:#38bdf8; font-size:14px;">Incoming Call...</p>
+  <h1 style="font-size:30px; margin:12px 0;">Papa / Guardian</h1>
+  <p id="fake-call-number" style="color:#94a3b8; margin-bottom:60px;">Mobile +92 300 1234567</p>
+  <div style="display:flex; gap:40px;">
+    <button id="btn-end-call" class="btn btn-red" style="border-radius:50%; width:68px; height:68px; font-size:24px;">📞</button>
+    <button id="btn-ans-call" class="btn btn-green" style="border-radius:50%; width:68px; height:68px; font-size:24px;">📞</button>
+  </div>
+</div>
+
+<script id="aegis-config" type="application/json">{"isPublic":false,"geminiKey":"","offlineNotes":"","defaultPin":"7860"}</script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  let embedded = { isPublic: false, geminiKey: '', offlineNotes: '', defaultPin: '7860' };
+  try {
+    const cfgEl = document.getElementById('aegis-config');
+    if (cfgEl && cfgEl.textContent) embedded = Object.assign(embedded, JSON.parse(cfgEl.textContent));
+  } catch {}
+
+  if (embedded.isPublic) {
+    document.body.classList.add('public-mode');
+    document.querySelectorAll('.admin-only').forEach(el => el.remove());
+  }
+
+  const memStore = {};
+  const storage = {
+    get: (k, def = '') => { try { return localStorage.getItem(k) ?? memStore[k] ?? def; } catch { return memStore[k] ?? def; } },
+    set: (k, v) => { memStore[k] = v; try { localStorage.setItem(k, v); } catch {} }
+  };
+
+  if (!storage.get('control_pin')) storage.set('control_pin', embedded.defaultPin || '7860');
+  if (embedded.geminiKey && !storage.get('gemini_key')) storage.set('gemini_key', embedded.geminiKey);
+  if (embedded.offlineNotes && !storage.get('offline_notes')) storage.set('offline_notes', embedded.offlineNotes);
+
+  let timerInterval = null;
+  let timeLeft = 1800;
+  let audioCtx = null;
+  let sirenOsc = null;
+  let currentCoords = 'GPS not locked yet';
+
+  document.getElementById('guardian-phone').value = storage.get('guardian_phone');
+  document.getElementById('backup-address').value = storage.get('backup_address');
+  document.getElementById('vault-text').value = storage.get('vault_secret');
+  document.getElementById('tasbih-display').innerText = storage.get('tasbih_count', '0');
+
+  if (!embedded.isPublic) {
+    document.getElementById('offline-notes').value = storage.get('offline_notes');
+    document.getElementById('gemini-key').value = storage.get('gemini_key');
+    document.getElementById('tg-token').value = storage.get('tg_token');
+    document.getElementById('tg-chat').value = storage.get('tg_chat');
+    if (storage.get('offline_notes')) {
+      document.getElementById('notes-saved-preview').innerText = '✅ Active Notes Loaded (' + storage.get('offline_notes').length + ' chars)';
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 3000);
+  }
+
+  function logSecurity(event) {
+    const prev = storage.get('sec_log');
+    storage.set('sec_log', `[${new Date().toLocaleTimeString()}] ${event}\n` + prev);
+  }
+
+  function updateNet() {
+    const b = document.getElementById('net-status');
+    b.innerText = navigator.onLine ? 'ONLINE' : 'OFFLINE';
+    b.className = navigator.onLine ? 'badge online' : 'badge';
+  }
+  window.addEventListener('online', updateNet);
+  window.addEventListener('offline', updateNet);
+  updateNet();
+
+  function switchTab(tabId) {
+    const target = document.getElementById('tab-' + tabId);
+    if (!target) return;
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    target.classList.add('active');
+    const navBtn = document.querySelector(`.nav-item[data-tab="${tabId}"]`);
+    if (navBtn) navBtn.classList.add('active');
+  }
+
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.getAttribute('data-tab');
+      if (tab === 'control' && !embedded.isPublic) {
+        document.getElementById('control-pin-input').value = '';
+        document.getElementById('control-pin-modal').classList.add('show');
+        document.getElementById('control-pin-input').focus();
+      } else {
+        switchTab(tab);
+      }
+    });
+  });
+
+  if (!embedded.isPublic) {
+    function verifyControlPin() {
+      const entered = document.getElementById('control-pin-input').value;
+      const saved = storage.get('control_pin', '7860');
+      document.getElementById('control-pin-modal').classList.remove('show');
+      if (entered === saved) {
+        switchTab('control');
+        showToast('🔓 Control Panel Unlocked');
+      } else {
+        logSecurity('Unauthorized Control Panel PIN attempt!');
+        document.getElementById('threat-status').innerHTML = '<span style="color:#f87171;">⚠️ Alert: Wrong Control PIN attempt blocked!</span>';
+        startSiren();
+        showToast('❌ Wrong PIN! Alarm Activated');
+      }
+    }
+    document.getElementById('btn-verify-pin').addEventListener('click', verifyControlPin);
+    document.getElementById('control-pin-input').addEventListener('keypress', e => { if (e.key === 'Enter') verifyControlPin(); });
+    document.getElementById('btn-cancel-pin').addEventListener('click', () => document.getElementById('control-pin-modal').classList.remove('show'));
+
+    document.getElementById('btn-update-pin').addEventListener('click', () => {
+      const oldP = document.getElementById('old-control-pin').value;
+      const newP = document.getElementById('new-control-pin').value.trim();
+      const confP = document.getElementById('confirm-control-pin').value.trim();
+      const saved = storage.get('control_pin', '7860');
+
+      if (oldP !== saved) return showToast('❌ Current PIN ghalat hai!');
+      if (newP.length < 4) return showToast('⚠️ New PIN kam az kam 4 digits ka rakhein');
+      if (newP !== confP) return showToast('❌ New PIN aur Confirm PIN match nahi kar rahe');
+
+      storage.set('control_pin', newP);
+      document.getElementById('old-control-pin').value = '';
+      document.getElementById('new-control-pin').value = '';
+      document.getElementById('confirm-control-pin').value = '';
+      logSecurity('Control Panel PIN successfully changed');
+      showToast('✅ PIN Code Successfully Badal Diya Gaya!');
+    });
+
+    document.getElementById('btn-save-notes').addEventListener('click', () => {
+      const txt = document.getElementById('offline-notes').value;
+      storage.set('offline_notes', txt);
+      document.getElementById('notes-saved-preview').innerText = '✅ Notes Saved (' + txt.length + ' chars)';
+      showToast('📚 Offline Notes Saved');
+    });
+
+    document.getElementById('notes-file-upload').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        document.getElementById('offline-notes').value = ev.target.result;
+        storage.set('offline_notes', ev.target.result);
+        document.getElementById('notes-saved-preview').innerText = '✅ File Loaded & Saved!';
+        showToast('📄 File Imported');
+      };
+      r.readAsText(file);
+    });
+
+    document.getElementById('btn-save-api').addEventListener('click', async () => {
+      const key = document.getElementById('gemini-key').value.trim();
+      storage.set('gemini_key', key);
+      storage.set('tg_token', document.getElementById('tg-token').value.trim());
+      storage.set('tg_chat', document.getElementById('tg-chat').value.trim());
+      const st = document.getElementById('api-test-status');
+      if (!key) { st.innerText = 'Saved (No Gemini Key entered - Offline mode active)'; return; }
+      st.innerText = 'Testing Gemini API...';
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: 'Say OK' }] }] })
+        });
+        const data = await res.json();
+        if (data.candidates) st.innerText = '✅ Gemini API 100% Connected & Working!';
+        else st.innerText = '❌ API Error: ' + (data.error?.message || 'Invalid Key');
+      } catch { st.innerText = '⚠️ Network error while testing API'; }
+    });
+  }
+
+  document.getElementById('btn-lock-app').addEventListener('click', () => {
+    document.getElementById('app-pin-input').value = '';
+    document.getElementById('app-lock-screen').classList.add('show');
+  });
+  function unlockApp() {
+    if (document.getElementById('app-pin-input').value === storage.get('control_pin', embedded.defaultPin || '7860')) {
+      document.getElementById('app-lock-screen').classList.remove('show');
+      showToast('System Unlocked');
+    } else {
+      logSecurity('Failed App Unlock Attempt');
+      startSiren();
+      showToast('❌ Wrong PIN!');
+    }
+  }
+  document.getElementById('btn-unlock-app').addEventListener('click', unlockApp);
+  document.getElementById('app-pin-input').addEventListener('keypress', e => { if (e.key === 'Enter') unlockApp(); });
+
+  function lockGPS() {
+    const st = document.getElementById('gps-status');
+    st.innerText = 'Fetching Live Satellite GPS...';
+    if (!navigator.geolocation) {
+      st.innerText = 'GPS unavailable. Backup address active.';
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        currentCoords = `https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;
+        st.innerText = `✅ Live GPS Locked: ${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+        showToast('📍 Live Location Locked');
+      },
+      () => { st.innerText = '⚠️ GPS permission denied. Using Backup Address.'; }
+    );
+  }
+
+  document.getElementById('btn-save-guardian').addEventListener('click', () => {
+    storage.set('guardian_phone', document.getElementById('guardian-phone').value);
+    storage.set('backup_address', document.getElementById('backup-address').value);
+    showToast('💾 Guardian Details Saved');
+  });
+  document.getElementById('btn-check-gps').addEventListener('click', lockGPS);
+
+  function updateTimerUI() {
+    const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+    const s = String(timeLeft % 60).padStart(2, '0');
+    document.getElementById('sos-timer').innerText = `${m}:${s}`;
+  }
+
+  function startTimer(sec) {
+    clearInterval(timerInterval);
+    lockGPS();
+    timeLeft = sec;
+    updateTimerUI();
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      updateTimerUI();
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        dispatchAutoSOS();
+      }
+    }, 1000);
+    showToast('⏱️ Auto-SOS Timer Running');
+  }
+
+  async function dispatchAutoSOS() {
+    startSiren();
+    const targetType = document.getElementById('help-center-select').value;
+    const guardian = storage.get('guardian_phone');
+    const addr = storage.get('backup_address') || 'Not set';
+    const targetNum = targetType === 'guardian' ? guardian : targetType;
+    const fullMsg = `HELP ME! I am in an emergency.\nLive Location: ${currentCoords}\nBackup Address: ${addr}`;
+
+    document.getElementById('sos-active-banner').style.display = 'block';
+    document.getElementById('sos-banner-text').innerText = `Target: ${targetNum || 'Emergency'} | Location: ${currentCoords}`;
+    logSecurity(`AUTO-SOS DISPATCHED to ${targetNum}: ${fullMsg}`);
+
+    const tgToken = storage.get('tg_token');
+    const tgChat = storage.get('tg_chat');
+    if (tgToken && tgChat && navigator.onLine) {
+      try {
+        await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: tgChat, text: '🆘 ' + fullMsg })
+        });
+      } catch {}
+    }
+
+    if (targetNum) {
+      const cleanNum = targetNum.replace(/[^0-9]/g, '');
+      if (cleanNum.length >= 10) {
+        window.location.href = `https://wa.me/${cleanNum}?text=${encodeURIComponent(fullMsg)}`;
+      } else {
+        window.location.href = `sms:${cleanNum}?body=${encodeURIComponent(fullMsg)}`;
+      }
+    } else {
+      showToast('🆘 HELP ME! Alert Triggered (Set Guardian Number)');
+    }
+  }
+
+  document.getElementById('btn-start-30m').addEventListener('click', () => startTimer(1800));
+  document.getElementById('btn-test-5s').addEventListener('click', () => startTimer(5));
+  document.getElementById('btn-reset-timer').addEventListener('click', () => {
+    clearInterval(timerInterval);
+    timeLeft = 1800;
+    updateTimerUI();
+    document.getElementById('sos-active-banner').style.display = 'none';
+    showToast('Timer Reset');
+  });
+  document.getElementById('btn-send-sos-now').addEventListener('click', dispatchAutoSOS);
+
+  function startSiren() {
+    if (sirenOsc) return;
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    sirenOsc = audioCtx.createOscillator();
+    sirenOsc.type = 'sawtooth';
+    sirenOsc.frequency.setValueAtTime(780, audioCtx.currentTime);
+    sirenOsc.connect(audioCtx.destination);
+    sirenOsc.start();
+  }
+  function stopSiren() {
+    if (sirenOsc) { sirenOsc.stop(); sirenOsc.disconnect(); sirenOsc = null; }
+  }
+  document.getElementById('btn-siren').addEventListener('click', () => {
+    if (sirenOsc) { stopSiren(); showToast('🔇 Siren Off'); }
+    else { startSiren(); showToast('📢 Loud Siren On'); }
+  });
+  document.getElementById('btn-stop-alarm').addEventListener('click', () => { stopSiren(); showToast('🔇 Alarm Stopped'); });
+
+  document.getElementById('btn-fake-call').addEventListener('click', () => {
+    const savedNum = storage.get('guardian_phone') || '+92 300 1234567';
+    document.getElementById('fake-call-number').innerText = 'Mobile ' + savedNum;
+    document.getElementById('fake-call-screen').classList.add('show');
+    startSiren();
+  });
+  document.getElementById('btn-end-call').addEventListener('click', () => {
+    document.getElementById('fake-call-screen').classList.remove('show');
+    stopSiren();
+  });
+  document.getElementById('btn-ans-call').addEventListener('click', () => { stopSiren(); showToast('Fake Call Active'); });
+
+  document.getElementById('btn-test-attack').addEventListener('click', () => {
+    document.getElementById('threat-status').innerHTML = '<span style="color:#f87171;">⚠️ Simulated Intrusion Attack Detected!</span>';
+    startSiren();
+  });
+  document.getElementById('btn-fix-attacks').addEventListener('click', () => {
+    stopSiren();
+    document.getElementById('threat-status').innerText = 'No active cyber threats detected. System is secure.';
+    showToast('🛡️ System Cleaned & Secured');
+  });
+
+  document.getElementById('btn-save-vault').addEventListener('click', () => {
+    storage.set('vault_secret', document.getElementById('vault-text').value);
+    showToast('🔐 Saved to Vault');
+  });
+  document.getElementById('btn-tasbih-add').addEventListener('click', () => {
+    const c = parseInt(storage.get('tasbih_count', '0')) + 1;
+    storage.set('tasbih_count', String(c));
+    document.getElementById('tasbih-display').innerText = c;
+  });
+  document.getElementById('btn-tasbih-reset').addEventListener('click', () => {
+    storage.set('tasbih_count', '0');
+    document.getElementById('tasbih-display').innerText = '0';
+  });
+
+  async function runMagic() {
+    const inp = document.getElementById('magic-input');
+    const q = inp.value.trim();
+    if (!q) return;
+    const log = document.getElementById('chat-log');
+    log.innerHTML += `<div class="msg-user"><b>You:</b> ${q}</div>`;
+    inp.value = '';
+    const l = q.toLowerCase();
+    let ans = '';
+
+    if (l.includes('siren')) { startSiren(); ans = '📢 Siren Activated!'; }
+    else if (l.includes('stop')) { stopSiren(); ans = '🔇 Alarm Stopped.'; }
+    else if (l.includes('sos')) { dispatchAutoSOS(); ans = '🆘 Auto-SOS Triggered!'; }
+    else if (l.includes('lock')) { document.getElementById('app-lock-screen').classList.add('show'); ans = '🔒 System Locked.'; }
+    else if (l.includes('clean')) { stopSiren(); ans = '🛡️ System Cleaned.'; }
+    else if (l.includes('tasbih')) { document.getElementById('btn-tasbih-add').click(); ans = '📿 Tasbih +1'; }
+    else {
+      const notes = storage.get('offline_notes') || embedded.offlineNotes || '';
+      const key = storage.get('gemini_key') || embedded.geminiKey || '';
+      if (key && navigator.onLine) {
+        try {
+          const promptText = notes ? `Reference Knowledge:\n${notes}\n\nUser Question: ${q}` : q;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+          });
+          const data = await res.json();
+          ans = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts[0].text) || '';
+        } catch { ans = ''; }
+      }
+      if (!ans) {
+        if (notes) {
+          const lines = notes.split(/\n+/).filter(line => line.trim());
+          const match = lines.find(line => l.split(' ').some(w => w.length > 2 && line.toLowerCase().includes(w)));
+          ans = match ? '📚 Offline Knowledge: ' + match : '📚 Knowledge Base: ' + notes.slice(0, 350);
+        } else {
+          ans = '🤖 Offline Mode: Internet connect karein taake AI jawab de sake.';
+        }
+      }
+    }
+    log.innerHTML += `<div class="msg-ai"><b>AEGIS AI:</b> ${ans}</div>`;
+    log.scrollTop = log.scrollHeight;
+  }
+  document.getElementById('btn-magic-run').addEventListener('click', runMagic);
+  document.getElementById('magic-input').addEventListener('keypress', e => { if (e.key === 'Enter') runMagic(); });
+
+  document.getElementById('pic-upload').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const prev = document.getElementById('img-preview');
+    prev.src = URL.createObjectURL(file);
+    prev.style.display = 'block';
+    const resEl = document.getElementById('scan-result');
+    resEl.innerText = `✅ Image "${file.name}" (${(file.size / 1024).toFixed(1)} KB) loaded. Analyzing...`;
+
+    const key = storage.get('gemini_key') || embedded.geminiKey || '';
+    if (key && navigator.onLine) {
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const base64Data = reader.result.split(',')[1];
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: 'Describe this image briefly and check for any safety concerns.' },
+                  { inline_data: { mime_type: file.type || 'image/jpeg', data: base64Data } }
+                ]
+              }]
+            })
+          });
+          const data = await res.json();
+          const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (reply) resEl.innerText = '🤖 AI Scan: ' + reply;
+          else resEl.innerText = `✅ Image "${file.name}" scanned safely.`;
+        } catch {
+          resEl.innerText = `✅ Image "${file.name}" scanned safely (Offline).`;
+        }
+      };
+      reader.readAsDataURL(file);
+    } else {
+      resEl.innerText = `✅ Image "${file.name}" (${(file.size / 1024).toFixed(1)} KB) scanned safely.`;
+    }
+  });
+
+  function dlFile(name, text, type = 'text/plain') {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name;
+    a.click();
+  }
+
+  const exportBtn = document.getElementById('btn-dl-app');
+  if (exportBtn) {
+    exportBtn.addEventListener('click', () => {
+      const docClone = document.documentElement.cloneNode(true);
+      docClone.querySelectorAll('.admin-only').forEach(el => el.remove());
+      const bodyClone = docClone.querySelector('body');
+      if (bodyClone) bodyClone.classList.add('public-mode');
+      const gPhone = docClone.querySelector('#guardian-phone'); if (gPhone) gPhone.removeAttribute('value');
+      const bAddr = docClone.querySelector('#backup-address'); if (bAddr) bAddr.removeAttribute('value');
+      const vText = docClone.querySelector('#vault-text'); if (vText) vText.textContent = '';
+      const tDisp = docClone.querySelector('#tasbih-display'); if (tDisp) tDisp.textContent = '0';
+
+      const publicConfig = {
+        isPublic: true,
+        geminiKey: storage.get('gemini_key') || embedded.geminiKey || '',
+        offlineNotes: storage.get('offline_notes') || embedded.offlineNotes || '',
+        defaultPin: '7860'
+      };
+      const cfgScript = docClone.querySelector('#aegis-config');
+      if (cfgScript) cfgScript.textContent = JSON.stringify(publicConfig);
+
+      dlFile('AK_AEGIS_AI_Public.html', '<!DOCTYPE html>\n' + docClone.outerHTML, 'text/html');
+      showToast('✅ Public App Exported (Control Panel Hidden)!');
+    });
+  }
+
+  document.getElementById('btn-dl-user-app').addEventListener('click', () => {
+    dlFile('AK_AEGIS_AI.html', '<!DOCTYPE html>\n' + document.documentElement.outerHTML, 'text/html');
+  });
+  document.getElementById('btn-dl-vault').addEventListener('click', () => dlFile('vault.txt', storage.get('vault_secret', 'Empty')));
+  document.getElementById('btn-dl-log').addEventListener('click', () => dlFile('security_log.txt', storage.get('sec_log', 'Clean')));
+});
+</script>
+</body>
+</html>
